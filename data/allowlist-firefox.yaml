@@ -609,3 +609,4 @@ allowed_outbound_url_literals:
   - https://archive.org/details/softwarelibrary_mac&tab=collection
   - https://youtu.be/gftBUCz7A_I
   - https://resources.arc.net/hc/en-us/articles/44412972248471-Arc-Sunset-Key-Dates-and-What-to-Expect
+  - https://flathub.org/apps/org.mozilla.firefox
