@@ -117,8 +117,9 @@ def _check_url(url: str) -> Optional[int]:
                 allow_redirects=True,
                 timeout=REQUEST_TIMEOUT_SECONDS,
             )
-            # Some servers refuse HEAD; retry with GET.
-            if resp.status_code in (405, 501):
+            # Some servers refuse HEAD, or wrongly answer it with a 404 (e.g.
+            # bsky.app); confirm with GET before trusting the status.
+            if resp.status_code in (404, 405, 501):
                 resp = requests.get(
                     url,
                     headers=headers,

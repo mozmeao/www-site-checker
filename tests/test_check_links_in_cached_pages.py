@@ -194,10 +194,26 @@ class TestCheckUrl:
             assert _check_url("https://example.com/") == 200
             mock_get.assert_called_once()
 
-    def test_returns_404_status(self):
-        with patch("bin.check_links_in_cached_pages.requests.head") as mock_head:
+    def test_head_404_is_ignored_when_get_succeeds(self):
+        # e.g. bsky.app returns 404 for every HEAD request
+        with (
+            patch("bin.check_links_in_cached_pages.requests.head") as mock_head,
+            patch("bin.check_links_in_cached_pages.requests.get") as mock_get,
+        ):
             mock_head.return_value = MagicMock(status_code=404)
+            mock_get.return_value = MagicMock(status_code=200)
+            assert _check_url("https://example.com/") == 200
+            mock_get.assert_called_once()
+
+    def test_returns_404_status_when_get_confirms_it(self):
+        with (
+            patch("bin.check_links_in_cached_pages.requests.head") as mock_head,
+            patch("bin.check_links_in_cached_pages.requests.get") as mock_get,
+        ):
+            mock_head.return_value = MagicMock(status_code=404)
+            mock_get.return_value = MagicMock(status_code=404)
             assert _check_url("https://example.com/gone") == 404
+            mock_get.assert_called_once()
 
     def test_returns_none_on_transport_error(self):
         import requests as real_requests
